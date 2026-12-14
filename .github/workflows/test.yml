@@ -14,8 +14,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Use Pnpm
         uses: pnpm/action-setup@v3
-        with:
-          version: 8
       - name: Use Node LTS
         uses: actions/setup-node@v4
         with:
