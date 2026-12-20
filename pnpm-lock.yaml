@@ -9,7 +9,7 @@ importers:
   .:
     dependencies:
       hono:
-        specifier: ^4.10.8
+        specifier: ^4.10.8 || ^5.0.0
         version: 4.10.8
       unstorage:
         specifier: ^1.17.3

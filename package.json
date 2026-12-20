@@ -47,7 +47,7 @@
     "url": "https://github.com/rhinobase/hono-rate-limiter/issues"
   },
   "peerDependencies": {
-    "hono": "^4.10.8",
+    "hono": "^4.10.8 || ^5.0.0",
     "unstorage": "^1.17.3"
   },
   "peerDependenciesMeta": {
