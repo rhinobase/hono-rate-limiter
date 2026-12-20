@@ -7,6 +7,8 @@ jobs:
     name: Testing
     runs-on: ubuntu-latest
     strategy:
+      # Redis tests share a database and flush it after each test.
+      max-parallel: 1
       matrix:
         hono: ["4", "5"]
     steps:
