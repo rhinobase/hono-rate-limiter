@@ -1,4 +1,10 @@
 # Changelog
+## 0.5.5
+
+### Bug Fixes 🐛
+
+- Accept hono v5 in the peer range by @nrjdalal in [#71](https://github.com/rhinobase/hono-rate-limiter/pull/71)
+
 ## 0.5.4
 
 ### Bug Fixes 🐛
