@@ -87,17 +87,28 @@ export class UnstorageStore<
    * @returns {ClientRateLimitInfo | undefined} - The number of hits and reset time for that client.
    */
   async get(key: string): Promise<ClientRateLimitInfo | undefined> {
-    const result = await this.storage
-      .get(this.prefixKey(key))
-      .then((value) => {
-        if (typeof value === 'object') {
-          return value as ClientRateLimitInfo;
-        }
-        
-        return value ? JSON.parse(String(value)) as ClientRateLimitInfo : undefined;
-      });
+    const value = await this.storage.get(this.prefixKey(key));
+    if (value == null || value === "") {
+      return undefined;
+    }
 
-    return result;
+    const parsed: unknown =
+      typeof value === "object" ? value : JSON.parse(String(value));
+
+    if (typeof parsed !== "object" || parsed === null) {
+      return undefined;
+    }
+
+    const record = parsed as {
+      totalHits: number;
+      resetTime?: Date | string | number;
+    };
+
+    return {
+      totalHits: record.totalHits,
+      resetTime:
+        record.resetTime !== undefined ? new Date(record.resetTime) : undefined,
+    };
   }
 
   /**
