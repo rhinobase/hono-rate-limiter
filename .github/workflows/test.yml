@@ -7,10 +7,25 @@ jobs:
     name: Testing
     runs-on: ubuntu-latest
     strategy:
-      # Redis tests share a database and flush it after each test.
-      max-parallel: 1
       matrix:
         hono: ["4", "5"]
+    # Each job needs its own database: the Redis tests call FLUSHALL.
+    services:
+      redis:
+        image: redis:8-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis-http:
+        image: hiett/serverless-redis-http:0.0.10@sha256:65128347949bca511e448fd7238780d624573d74c22b79155a7563db19e9b678
+        env:
+          SRH_MODE: env
+          SRH_TOKEN: example_token
+          SRH_CONNECTION_STRING: redis://redis:6379
+        ports:
+          - 8080:80
     steps:
       - name: Checkout the repository
         uses: actions/checkout@v4
@@ -29,5 +44,5 @@ jobs:
       - name: Run library tests
         run: pnpm run test
         env:
-          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
-          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+          UPSTASH_REDIS_REST_URL: http://localhost:8080
+          UPSTASH_REDIS_REST_TOKEN: example_token
