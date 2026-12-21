@@ -86,4 +86,41 @@ describe("headers test", () => {
 
     expect(context.header).not.toBeCalled();
   });
+
+  it("should set `RateLimit-Reset: 0` in draft-6 headers when resetTime is at or before now", () => {
+    const context: Context = {
+      finalized: false,
+      header: vi.fn(),
+    } as any;
+    const info: RateLimitInfo = {
+      limit: 5,
+      used: 5,
+      remaining: 0,
+      resetTime: new Date(Date.now() - 1000),
+    };
+
+    setDraft6Headers(context, info, 60 * 1000);
+
+    expect(context.header).toHaveBeenCalledWith("RateLimit-Reset", "0");
+  });
+
+  it("should omit `RateLimit-Reset` in draft-6 headers when resetTime is undefined", () => {
+    const context: Context = {
+      finalized: false,
+      header: vi.fn(),
+    } as any;
+    const info: RateLimitInfo = {
+      limit: 5,
+      used: 1,
+      remaining: 4,
+      resetTime: undefined,
+    };
+
+    setDraft6Headers(context, info, 60 * 1000);
+
+    expect(context.header).not.toHaveBeenCalledWith(
+      "RateLimit-Reset",
+      expect.anything(),
+    );
+  });
 });
