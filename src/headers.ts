@@ -49,7 +49,9 @@ export const setDraft6Headers = (
   context.header("RateLimit-Remaining", info.remaining.toString());
 
   // Set this header only if the store returns a `resetTime`.
-  if (resetSeconds) context.header("RateLimit-Reset", resetSeconds.toString());
+  if (resetSeconds !== undefined) {
+    context.header("RateLimit-Reset", resetSeconds.toString());
+  }
 };
 
 /**
