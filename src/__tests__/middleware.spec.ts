@@ -548,6 +548,70 @@ describe("middleware test", () => {
     expect(store.decrementWasCalled).toEqual(true);
   });
 
+  it.each([
+    ["modern", new MockStore()],
+  ])("should not decrement hits when a request is over the limit and `skipSuccessfulRequests` is set to true (%s store)", async (_name, store) => {
+    const app = createAdaptorServer(
+      createServer({
+        middleware: rateLimiter({
+          keyGenerator,
+          limit: 1,
+          skipSuccessfulRequests: true,
+          store,
+        }),
+      }),
+    );
+
+    await request(app).get("/error").expect(400);
+    await request(app).get("/error").expect(429);
+
+    expect(store.decrementWasCalled).toEqual(false);
+    expect(store.counter).toEqual(2);
+  });
+
+  it.each([
+    ["modern", new MockStore()],
+  ])("should not decrement hits when a request is over the limit and `skipFailedRequests` is set to true (%s store)", async (_name, store) => {
+    const app = createAdaptorServer(
+      createServer({
+        middleware: rateLimiter({
+          keyGenerator,
+          limit: 1,
+          skipFailedRequests: true,
+          store,
+        }),
+      }),
+    );
+
+    await request(app).get("/").expect(200);
+    await request(app).get("/").expect(429);
+
+    expect(store.decrementWasCalled).toEqual(false);
+    expect(store.counter).toEqual(2);
+  });
+
+  it.each([
+    ["modern", new MockStore()],
+  ])("should not call `requestWasSuccessful` when a request is over the limit (%s store)", async (_name, store) => {
+    const requestWasSuccessful = vi.fn(() => true);
+    const app = createAdaptorServer(
+      createServer({
+        middleware: rateLimiter({
+          keyGenerator,
+          limit: 0,
+          skipSuccessfulRequests: true,
+          requestWasSuccessful,
+          store,
+        }),
+      }),
+    );
+
+    await request(app).get("/").expect(429);
+
+    expect(requestWasSuccessful).not.toHaveBeenCalled();
+    expect(store.decrementWasCalled).toEqual(false);
+  });
+
   // FIXME: This test times out  _sometimes_ on MacOS and Windows, so it is disabled for now
   /*
   ;(platform === 'darwin' ? it.skip : it).each([

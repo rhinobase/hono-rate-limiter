@@ -159,13 +159,13 @@ function honoRateLimiter<
     };
 
     // If the client has exceeded their rate limit, set the Retry-After header
-    // and call the `handler` function.
+    // and call the `handler` function. The request is rejected and the route
+    // never runs, so it is neither successful nor failed: do not decrement here.
     if (totalHits > _limit) {
       if (standardHeaders) {
         setRetryAfterHeader(c, info, windowMs);
       }
 
-      await shouldSkipRequest();
       return handler(c, next, options);
     }
 
